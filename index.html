@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Extrator VTT · JW.org</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f4;--surface:#fff;--border:#e4e1d9;--border2:#d0ccc2;
+  --text:#1a1814;--text2:#6b6760;--text3:#a09d99;
+  --accent:#c8622a;--accent-bg:#fdf4ef;--accent-bd:#f0c4a8;
+  --navy:#1e2d3d;--navy2:#2d4a63;
+  --ok:#2a7d4f;--ok-bg:#edf7f2;
+  --err:#c0392b;--err-bg:#fdf0ee;
+  --r:14px;--rs:8px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.06);
+  --sh-lg:0 2px 8px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.1);
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+#print-area{display:none}
+@media print{body *{visibility:hidden}#print-area,#print-area *{visibility:visible}#print-area{display:block!important;position:absolute;left:0;top:0;width:100%;padding:24px;color:#000}.no-print{display:none!important}}
+.shell{max-width:860px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+@media(min-width:640px){.shell{margin:28px auto;border-radius:20px;overflow:hidden;box-shadow:var(--sh-lg);border:1px solid var(--border)}}
+/* HEADER */
+header{background:var(--navy);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;overflow:visible}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(200,98,42,.2),transparent 70%);pointer-events:none}
+.h-left{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.h-icon{width:40px;height:40px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#e8805a;flex-shrink:0}
+header h1{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px}
+header p{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px}
+.h-right{position:relative;z-index:10}
+.btn-signin{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.8);font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border-radius:99px;cursor:pointer;transition:background .2s}
+.btn-signin:hover{background:rgba(255,255,255,.2);color:#fff}
+.user-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer}
+.user-pill img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.user-pill .uname{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);box-shadow:var(--sh-lg);min-width:185px;overflow:hidden;z-index:200}
+.dropdown-email{padding:9px 13px;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dropdown button{display:block;width:100%;padding:10px 13px;text-align:left;background:none;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text);cursor:pointer}
+.dropdown button:hover{background:var(--bg)}
+.dropdown button.danger{color:var(--err)}
+.dropdown button.danger:hover{background:var(--err-bg)}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;backdrop-filter:blur(4px)}
+.modal{background:var(--surface);border-radius:var(--r);padding:28px 24px;max-width:350px;width:100%;box-shadow:var(--sh-lg);position:relative;text-align:center}
+.modal-x{position:absolute;top:12px;right:12px;background:none;border:none;font-size:17px;color:var(--text3);cursor:pointer;padding:2px 7px;border-radius:6px}
+.modal-x:hover{background:var(--bg);color:var(--text)}
+.modal h2{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:7px}
+.modal>p{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:16px}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;transition:background .15s,box-shadow .15s;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.btn-google:hover{background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#login-msg{min-height:16px;font-size:12px;color:var(--text2);margin-top:9px}
+.modal-note{font-size:11px;color:var(--text3);margin-top:13px;padding-top:12px;border-top:1px solid var(--border);line-height:1.5}
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;position:sticky;top:0;z-index:30}
+nav button{flex:1;padding:13px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text2);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
+nav button:hover{color:var(--text);background:var(--bg)}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+/* MAIN */
+main{padding:20px 16px;background:var(--bg);flex:1}
+@media(min-width:640px){main{padding:24px 26px}}
+/* STEP */
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:15px;box-shadow:var(--sh);position:relative}
+.badge{position:absolute;top:-11px;left:18px;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:1.4px;background:var(--navy);color:rgba(255,255,255,.7);padding:3px 11px;border-radius:99px}
+.step h2{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-top:8px;margin-bottom:15px}
+.step-r{background:var(--accent-bg);border-color:var(--accent-bd)}
+.step-r .badge{background:var(--accent);color:#fff}
+.step-r h2{color:var(--accent)}
+/* SOURCE */
+.src-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+@media(max-width:540px){.src-grid{grid-template-columns:1fr}}
+.src-card{border:1.5px solid var(--border);border-radius:var(--rs);padding:13px;background:var(--bg)}
+.src-title{display:flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.src-card>p{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:10px}
+.or{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}
+@media(max-width:540px){.or{flex-direction:row;padding:0}}
+.or-line{flex:1;width:1px;background:var(--border);min-height:16px}
+@media(max-width:540px){.or-line{height:1px;width:auto;min-height:0}}
+.or-dot{font-size:10px;font-weight:600;color:var(--text3);background:var(--bg);border:1px solid var(--border);padding:3px 7px;border-radius:99px}
+/* INPUT */
+.row{display:flex;gap:6px}
+input[type=url]{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:var(--rs);padding:8px 11px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;background:var(--surface);color:var(--text);outline:none;transition:border-color .18s,box-shadow .18s}
+input[type=url]:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(30,45,61,.08)}
+input::placeholder{color:var(--text3)}
+/* DROPZONE */
+#drop-zone{border:2px dashed var(--border2);border-radius:var(--rs);padding:22px 12px;text-align:center;cursor:pointer;transition:all .18s;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:5px}
+#drop-zone:hover,#drop-zone.over{border-color:var(--accent);background:var(--accent-bg)}
+.dz-icon{color:var(--text3)}
+.dz-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)}
+.dz-s{font-size:11px;color:var(--text3)}
+/* STATUS */
+.status{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:500;min-height:32px;margin-top:7px;opacity:0;transition:opacity .18s;border-radius:var(--rs);padding:7px 10px;line-height:1.4}
+.status.show{opacity:1}
+.status.load{background:rgba(30,45,61,.05);color:var(--navy)}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.err{background:var(--err-bg);color:var(--err)}
+.spin{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;flex-shrink:0;margin-top:1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 14px;border-radius:var(--rs);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;border:1.5px solid transparent;cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0}
+.btn-navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-navy:hover{background:var(--navy2)}
+.btn-navy:disabled{opacity:.5;cursor:not-allowed}
+.btn-red{background:var(--accent);color:#fff}
+.btn-red:hover{background:#b55522}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border)}
+.btn-ghost:hover{background:var(--bg);color:var(--text);border-color:var(--border2)}
+.btn-x{background:transparent;color:var(--text3);border-color:transparent}
+.btn-x:hover{background:var(--err-bg);color:var(--err)}
+.sm{padding:5px 9px;font-size:12px}
+/* SETTINGS */
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:520px){.cfg{grid-template-columns:1fr}}
+.cfg-label{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.modes{display:flex;flex-direction:column;gap:6px}
+.mode{display:flex;align-items:flex-start;gap:8px;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:all .15s;background:var(--bg)}
+.mode:hover{border-color:var(--border2);background:var(--surface)}
+.mode:has(input:checked){border-color:var(--navy);background:rgba(30,45,61,.04)}
+.mode input{margin-top:3px;accent-color:var(--navy);flex-shrink:0}
+.mode strong{display:block;font-size:13px;font-weight:600}
+.mode span{font-size:11px;color:var(--text2);line-height:1.4;display:block;margin-top:1px}
+.fmts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fmt{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;gap:4px;transition:all .15s;background:var(--bg)}
+.fmt:hover{border-color:var(--border2);background:var(--surface)}
+.fmt:has(input:checked){border-color:var(--navy);background:rgba(30,45,61,.04)}
+.fmt input{display:none}
+.fmt-ic{font-size:17px}
+.fmt span{font-size:10px;font-weight:600;color:var(--text2);font-family:'IBM Plex Mono',monospace}
+.hint{font-size:11px;color:var(--text3);background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px;margin-top:8px}
+/* FILE CARD */
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);margin-bottom:10px;animation:up .22s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fc-head{padding:10px 13px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fc-name{flex:1;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fc-acts{display:flex;gap:4px;flex-shrink:0}
+.fc-body{padding:13px;height:210px;overflow-y:auto;font-size:13px;line-height:1.7;color:var(--text2);white-space:pre-wrap}
+.fc-body.mono{font-family:'IBM Plex Mono',monospace;font-size:11px}
+.fc-body.just{text-align:justify}
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;border:2px dashed var(--accent-bd);border-radius:var(--r);background:rgba(255,255,255,.5)}
+.empty-ic{font-size:28px;margin-bottom:8px}
+.empty h3{font-family:'Syne',sans-serif;font-size:14px;color:var(--accent);font-weight:700}
+.empty p{font-size:12px;color:var(--text3);margin-top:3px}
+/* HISTORY */
+.hist-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px;gap:10px}
+.hist-hd h2{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.hist-hd p{font-size:12px;color:var(--text3);margin-top:2px}
+.sync-bar{background:var(--ok-bg);border:1px solid #b7e4cb;border-radius:var(--rs);padding:7px 11px;font-size:12px;color:var(--ok);margin-bottom:11px;font-weight:500}
+#hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.hc{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:11px;transition:box-shadow .15s,border-color .15s}
+.hc:hover{border-color:var(--border2);box-shadow:var(--sh)}
+.hc-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.hc-date{font-size:10px;color:var(--text3);margin-bottom:7px}
+.hc-cloud{font-size:10px;color:var(--ok);margin-bottom:7px}
+.hc-acts{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-top:1px solid var(--border);padding-top:8px}
+.hc-acts .btn{justify-content:center}
+/* TOAST */
+#toasts{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--navy);color:#fff;padding:9px 13px;border-radius:var(--rs);font-size:13px;font-weight:500;box-shadow:var(--sh-lg);animation:tin .2s ease;max-width:290px}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--err)}
+@keyframes tin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes tout{from{opacity:1}to{opacity:0}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="print-area">
+  <h1 id="pt" style="font-size:18px;font-weight:bold;margin-bottom:16px;font-family:Arial,sans-serif"></h1>
+  <div id="pc" style="font-size:12px;line-height:1.7;font-family:Arial,sans-serif;white-space:pre-wrap"></div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- MODAL LOGIN -->
+<div id="modal" class="modal-bg hidden">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div style="font-size:32px;margin-bottom:9px">🔐</div>
+    <h2>Entrar na conta</h2>
+    <p>O seu arquivo fica guardado na nuvem e sincroniza em qualquer dispositivo.</p>
+    <button class="btn-google" onclick="doGoogleLogin()">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="17" alt="Google">
+      Continuar com Google
+    </button>
+    <div id="login-msg"></div>
+    <p class="modal-note">Sem conta Google? O arquivo local neste dispositivo continua sempre a funcionar.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="shell no-print">
+
+  <header>
+    <div class="h-left">
+      <div class="h-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+      </div>
+      <div>
+        <h1>Extrator VTT</h1>
+        <p>JW.org → Texto limpo, PDF ou Word</p>
+      </div>
+    </div>
+    <div class="h-right">
+      <button id="btn-login" class="btn-signin" onclick="openModal()">Entrar</button>
+      <div id="user-pill" class="user-pill hidden" onclick="toggleMenu()">
+        <img id="u-avatar" src="" alt="">
+        <span class="uname" id="u-name"></span>
+        <span style="font-size:9px;color:rgba(255,255,255,.4);margin-left:2px">▾</span>
+      </div>
+      <div id="u-menu" class="dropdown hidden">
+        <div id="u-email" class="dropdown-email"></div>
+        <button onclick="syncNow()">☁️ Sincronizar</button>
+        <button class="danger" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button id="tab-work" class="on" onclick="goTab('work')">📥 Extrair</button>
+    <button id="tab-hist" onclick="goTab('hist')">📁 Arquivo</button>
+  </nav>
+
+  <main>
+
+    <!-- EXTRAIR -->
+    <div id="view-work">
+
+      <div class="step">
+        <span class="badge">PASSO 1 · ORIGEM</span>
+        <h2>De onde vem a legenda?</h2>
+        <div class="src-grid">
+
+          <div class="src-card">
+            <div class="src-title">🔗 Link JW.org</div>
+            <p>Cole o URL do vídeo. Deve conter "pub-" no link (ex: pub-ljf_9_VIDEO).</p>
+            <div class="row">
+              <input type="url" id="url-in" placeholder="https://www.jw.org/finder?…lank=pub-…">
+              <button class="btn btn-navy" id="url-btn" onclick="getFromUrl()">
+                <span id="url-label">Obter</span>
+              </button>
+            </div>
+            <div class="status" id="url-st"></div>
+          </div>
+
+          <div class="or">
+            <div class="or-line"></div>
+            <div class="or-dot">OU</div>
+            <div class="or-line"></div>
+          </div>
+
+          <div id="drop-zone">
+            <div class="dz-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            </div>
+            <div class="dz-t">Carregar ficheiro VTT</div>
+            <div class="dz-s">Clique ou arraste aqui</div>
+            <input type="file" id="file-in" multiple accept=".vtt,.txt" class="hidden">
+          </div>
+
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="badge">PASSO 2 · OPÇÕES</span>
+        <h2>Como quer o resultado?</h2>
+        <div class="cfg">
+          <div>
+            <div class="cfg-label">Organização do texto</div>
+            <div class="modes">
+              <label class="mode"><input type="radio" name="mode" value="clean" checked onchange="refreshWS()"><div><strong>Texto limpo</strong><span>Parágrafos legíveis. Ideal para leitura.</span></div></label>
+              <label class="mode"><input type="radio" name="mode" value="lines" onchange="refreshWS()"><div><strong>Texto dito</strong><span>Cada frase numa linha. Ideal para guiões.</span></div></label>
+              <label class="mode"><input type="radio" name="mode" value="raw" onchange="refreshWS()"><div><strong>Original (VTT)</strong><span>Com tempos e marcações.</span></div></label>
+            </div>
+          </div>
+          <div>
+            <div class="cfg-label">Formato para descarregar</div>
+            <div class="fmts">
+              <label class="fmt"><input type="radio" name="fmt" value="doc" checked><div class="fmt-ic">📄</div><span>.DOC</span></label>
+              <label class="fmt"><input type="radio" name="fmt" value="pdf"><div class="fmt-ic">📕</div><span>.PDF</span></label>
+              <label class="fmt"><input type="radio" name="fmt" value="txt"><div class="fmt-ic">📃</div><span>.TXT</span></label>
+            </div>
+            <div class="hint">Escolha o formato e clique "Descarregar" abaixo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step step-r">
+        <span class="badge">PASSO 3 · RESULTADO</span>
+        <h2>Ficheiros Prontos</h2>
+        <div id="workspace">
+          <div class="empty"><div class="empty-ic">🔍</div><h3>À espera de legendas…</h3><p>Siga o Passo 1 para começar.</p></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ARQUIVO -->
+    <div id="view-hist" class="hidden">
+      <div class="step" style="margin-bottom:0">
+        <div class="hist-hd">
+          <div><h2>📁 Ficheiros Anteriores</h2><p id="hist-sub">Guardados neste dispositivo.</p></div>
+          <button class="btn btn-ghost sm" onclick="clearHist()">🗑 Apagar tudo</button>
+        </div>
+        <div id="sync-bar" class="sync-bar hidden">☁️ Sincronizado com a sua conta Google</div>
+        <div id="hist-grid"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+/* ════════════════════════════════════════════════════
+   FIREBASE CONFIG
+   ─────────────────────────────────────────────────────
+   Para ativar o login e o arquivo na nuvem:
+
+   1. Vai a https://console.firebase.google.com
+   2. "Add project" → dá um nome → continua
+   3. "Add app" → Web (</>) → regista a app → copia a config
+   4. Em "Authentication" → "Sign-in method" → ativa "Google"
+   5. Em "Firestore Database" → "Create database" → modo produção
+   6. Em "Firestore" → "Rules" → cola estas regras e publica:
+
+      rules_version = '2';
+      service cloud.firestore {
+        match /databases/{database}/documents {
+          match /users/{uid}/{document=**} {
+            allow read, write: if request.auth != null && request.auth.uid == uid;
+          }
+        }
+      }
+
+   7. Em "Authentication" → "Settings" → "Authorized domains"
+      → adiciona o teu domínio Netlify (ex: extrator-vtt.netlify.app)
+
+   Depois substitui os valores "COLOCA_AQUI" abaixo pela tua config.
+   ════════════════════════════════════════════════════ */
+const FB = {
+  apiKey:            "COLOCA_AQUI",
+  authDomain:        "COLOCA_AQUI",
+  projectId:         "COLOCA_AQUI",
+  storageBucket:     "COLOCA_AQUI",
+  messagingSenderId: "COLOCA_AQUI",
+  appId:             "COLOCA_AQUI"
+};
+
+let auth = null, db = null, currentUser = null, fbReady = false;
+
+try {
+  if (FB.apiKey !== "COLOCA_AQUI") {
+    firebase.initializeApp(FB);
+    auth = firebase.auth();
+    db   = firebase.firestore();
+    fbReady = true;
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      if (user) {
+        document.getElementById('btn-login').classList.add('hidden');
+        document.getElementById('user-pill').classList.remove('hidden');
+        document.getElementById('u-avatar').src = user.photoURL || '';
+        document.getElementById('u-name').textContent = user.displayName?.split(' ')[0] || 'Conta';
+        document.getElementById('u-email').textContent = user.email || '';
+        document.getElementById('sync-bar').classList.remove('hidden');
+        document.getElementById('hist-sub').textContent = '☁️ Sincronizado com a sua conta Google.';
+        loadCloud();
+      } else {
+        document.getElementById('btn-login').classList.remove('hidden');
+        document.getElementById('user-pill').classList.add('hidden');
+        document.getElementById('sync-bar').classList.add('hidden');
+        document.getElementById('hist-sub').textContent = 'Guardados neste dispositivo.';
+      }
+    });
+  }
+} catch(e) { console.warn('Firebase:', e.message); }
+
+/* ── MODAL ── */
+function openModal()  { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal').classList.add('hidden'); document.getElementById('login-msg').textContent=''; }
+document.getElementById('modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+async function doGoogleLogin() {
+  if (!fbReady) { toast('Configure o Firebase primeiro (veja os comentários no código).','err'); return; }
+  document.getElementById('login-msg').textContent = 'A iniciar sessão…';
+  try {
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    closeModal(); toast('Sessão iniciada!','ok');
+  } catch(e) { document.getElementById('login-msg').textContent = '❌ ' + e.message; }
+}
+
+async function doLogout() { closeMenu(); await auth.signOut(); toast('Sessão terminada.'); }
+
+function toggleMenu() { document.getElementById('u-menu').classList.toggle('hidden'); }
+function closeMenu()  { document.getElementById('u-menu').classList.add('hidden'); }
+document.addEventListener('click', e => {
+  const pill = document.getElementById('user-pill');
+  if (pill && !pill.contains(e.target)) closeMenu();
+});
+
+/* ── CLOUD ── */
+async function loadCloud() {
+  if (!currentUser || !db) return;
+  try {
+    const snap = await db.collection('users').doc(currentUser.uid).collection('history')
+                         .orderBy('ts','desc').limit(30).get();
+    const cloud = snap.docs.map(d => { const x=d.data(); delete x.ts; return x; });
+    const local = getLocal();
+    const merged = [...cloud];
+    local.forEach(l => { if (!merged.find(c=>c.name===l.name)) merged.push(l); });
+    histData = merged.slice(0,30);
+    saveLocal();
+  } catch(e) { console.warn('loadCloud:',e); }
+}
+
+async function saveCloud(entry) {
+  if (!currentUser || !db) return;
+  try {
+    await db.collection('users').doc(currentUser.uid).collection('history')
+            .doc(entry.name).set({...entry, ts: firebase.firestore.FieldValue.serverTimestamp()});
+  } catch(e) { console.warn('saveCloud:',e); }
+}
+
+async function delCloud(name) {
+  if (!currentUser || !db) return;
+  try {
+    await db.collection('users').doc(currentUser.uid).collection('history').doc(name).delete();
+  } catch(e) { console.warn('delCloud:',e); }
+}
+
+async function syncNow() {
+  closeMenu();
+  if (!currentUser) { toast('Precisa de entrar primeiro.','err'); return; }
+  for (const h of histData) await saveCloud(h);
+  await loadCloud();
+  toast('Sincronizado!','ok');
+}
+
+/* ── STATE ── */
+let wsFiles  = [];
+let histData = [];
+function getLocal() { try { return JSON.parse(localStorage.getItem('vtt_hist')||'[]'); } catch(_){ return []; } }
+function saveLocal() { try { localStorage.setItem('vtt_hist', JSON.stringify(histData)); } catch(_){} }
+histData = getLocal();
+
+/* ── TABS ── */
+function goTab(t) {
+  const w = t==='work';
+  document.getElementById('view-work').classList.toggle('hidden',!w);
+  document.getElementById('view-hist').classList.toggle('hidden',w);
+  document.getElementById('tab-work').classList.toggle('on',w);
+  document.getElementById('tab-hist').classList.toggle('on',!w);
+  if (!w) renderHist();
+}
+
+/* ── UPLOAD ── */
+const dz = document.getElementById('drop-zone');
+const fi = document.getElementById('file-in');
+dz.onclick = () => fi.click();
+dz.addEventListener('dragover',  e=>{ e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('over'));
+dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('over'); Array.from(e.dataTransfer.files).forEach(uploadFile); });
+fi.onchange = e=>{ Array.from(e.target.files).forEach(uploadFile); fi.value=''; };
+
+async function uploadFile(f) {
+  if (!f.name.match(/\.(vtt|txt)$/i)) { toast(`Só .vtt ou .txt aceites`,'err'); return; }
+  if (f.size > 5*1024*1024) { toast(`Ficheiro demasiado grande (máx 5MB)`,'err'); return; }
+  try {
+    const txt = await f.text();
+    if (!txt.includes('-->')) { toast(`"${f.name}" não parece um VTT válido`,'err'); return; }
+    addFile(f.name, txt);
+    toast(`"${f.name}" carregado!`,'ok');
+  } catch(_){ toast(`Erro ao ler "${f.name}"`,'err'); }
+}
+
+/* ══════════════════════════════════════════
+   FETCH DO URL — LÓGICA PRINCIPAL
+   ══════════════════════════════════════════ */
+async function getFromUrl() {
+  const inp = document.getElementById('url-in');
+  const btn = document.getElementById('url-btn');
+  const lbl = document.getElementById('url-label');
+  const st  = document.getElementById('url-st');
+  const url = inp.value.trim();
+
+  if (!url) { toast('Cole um link primeiro.','err'); return; }
+
+  let parsed;
+  try { parsed = new URL(url); }
+  catch(_) { setSt(st,'err','❌ URL inválido. Verifique o link.'); return; }
+
+  btn.disabled = true;
+  lbl.textContent = '…';
+
+  try {
+
+    /* ── 1. Extrair o código LANK ── */
+    // Suporta: ?lank=pub-xxx  e  /pub-xxx  e  #...pub-xxx
+    let lank = parsed.searchParams.get('lank');
+    if (!lank) {
+      const m = url.match(/pub-[a-zA-Z0-9_.-]+/i);
+      if (m) lank = m[0];
+    }
+    if (!lank) throw new Error('Não encontrei código "pub-…" neste link.\n\nExemplo de link válido:\nhttps://www.jw.org/finder?lank=pub-ljf_9_VIDEO');
+
+    /* ── 2. Extrair o idioma ── */
+    let lang = parsed.searchParams.get('wtlocale') || '';
+    if (!lang) {
+      // Tentar extrair do hash: #pt-pt/mediaitems/BJF/pub-...
+      const hashM = window.location.href !== url
+        ? (url.match(/#([a-z]{2}-[a-z]{2})\//) || url.match(/\/([a-z]{2}-[a-z]{2})\//))
+        : null;
+      if (hashM) lang = hashM[1];
+    }
+    // Mapear códigos de língua para códigos JW
+    const langMap = { 'pt-pt':'TPO','pt-br':'T','pt':'TPO','en':'E','es':'S','fr':'F','de':'X','it':'I' };
+    if (langMap[lang?.toLowerCase()]) lang = langMap[lang.toLowerCase()];
+    if (!lang) lang = url.toLowerCase().includes('pt-pt') || url.toLowerCase().includes('tpo') ? 'TPO' : 'T';
+
+    setSt(st,'load',`<span class="spin"></span> A procurar: <strong>${lank}</strong> (idioma: ${lang})…`);
+
+    const apiUrl = `https://b.jw-cdn.org/apis/mediator/v1/media-items/${lang}/${lank}`;
+
+    /* ── 3. Chamar a API (3 tentativas) ── */
+    let apiJson = null;
+
+    // Tentativa A: direto (funciona quando o browser não tem restrições CORS, ex: Netlify)
+    try {
+      const r = await fetch(apiUrl, { signal: AbortSignal.timeout(10000) });
+      if (r.ok) apiJson = await r.json();
+    } catch(_) {}
+
+    // Tentativa B: corsproxy.io
+    if (!apiJson) {
+      setSt(st,'load',`<span class="spin"></span> A tentar via proxy 1…`);
+      try {
+        const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(apiUrl)}`, { signal: AbortSignal.timeout(10000) });
+        if (r.ok) apiJson = await r.json();
+      } catch(_) {}
+    }
+
+    // Tentativa C: allorigins
+    if (!apiJson) {
+      setSt(st,'load',`<span class="spin"></span> A tentar via proxy 2…`);
+      try {
+        const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`, { signal: AbortSignal.timeout(10000) });
+        if (r.ok) {
+          const d = await r.json();
+          if (d?.contents && d.contents.startsWith('{')) apiJson = JSON.parse(d.contents);
+        }
+      } catch(_) {}
+    }
+
+    if (!apiJson) throw new Error(
+      `Não foi possível obter os dados do vídeo.\n\nSe o problema persistir, descarregue o ficheiro VTT manualmente e carregue-o na opção "Carregar ficheiro".`
+    );
+
+    /* ── 4. Parsear a resposta ── */
+    const items = apiJson.mediaItems;
+    if (!items || !Object.keys(items).length) {
+      throw new Error(`Vídeo não encontrado para o idioma "${lang}".\n\nTente outro link ou idioma.`);
+    }
+
+    const item = items[Object.keys(items)[0]];
+    if (!item.files?.length) throw new Error('O vídeo existe mas não tem ficheiros de media disponíveis.');
+
+    // Procurar ficheiro com legenda VTT
+    const fileWithSub = item.files.find(f => f.subtitles?.url?.endsWith('.vtt'));
+    if (!fileWithSub) {
+      if (item.files.find(f => f.subtitles?.url)) throw new Error('Legendas disponíveis mas não no formato VTT.');
+      throw new Error(`Sem legendas disponíveis em "${lang}".\n\nTente com outro idioma no link (ex: mude TPO para T para Português do Brasil).`);
+    }
+
+    const vttUrl = fileWithSub.subtitles.url;
+    const titulo = item.title || lank;
+
+    setSt(st,'load',`<span class="spin"></span> A descarregar legenda de "${titulo}"…`);
+
+    /* ── 5. Descarregar o VTT ── */
+    let vttText = '';
+
+    try {
+      const r = await fetch(vttUrl, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) vttText = await r.text();
+    } catch(_) {}
+
+    if (!vttText) {
+      try {
+        const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(vttUrl)}`, { signal: AbortSignal.timeout(15000) });
+        if (r.ok) vttText = await r.text();
+      } catch(_) {}
+    }
+
+    if (!vttText || !vttText.includes('-->')) {
+      throw new Error('Não foi possível descarregar a legenda.\n\nTente carregar o ficheiro VTT manualmente.');
+    }
+
+    /* ── 6. Sucesso! ── */
+    addFile(titulo + '.vtt', vttText);
+    inp.value = '';
+    setSt(st,'ok','✅ Concluído! O texto está no Passo 3.');
+    toast('Legenda extraída com sucesso!','ok');
+    setTimeout(() => st.classList.remove('show'), 7000);
+
+  } catch(err) {
+    const msg = err.message.replace(/\n/g,' • ');
+    setSt(st,'err','❌ ' + msg);
+  } finally {
+    btn.disabled = false;
+    lbl.textContent = 'Obter';
+  }
+}
+
+document.getElementById('url-in').addEventListener('keydown', e => { if(e.key==='Enter') getFromUrl(); });
+
+function setSt(el, type, html) {
+  el.innerHTML = html;
+  el.className = `status show ${type}`;
+}
+
+/* ── DADOS ── */
+function addFile(name, content) {
+  wsFiles.unshift({ id: Date.now(), name, content });
+  const entry = {
+    name, content,
+    date: new Date().toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  };
+  histData = histData.filter(h => h.name !== name);
+  histData.unshift(entry);
+  if (histData.length > 30) histData.pop();
+  saveLocal();
+  if (currentUser) saveCloud(entry);
+  refreshWS();
+}
+
+/* ── PROCESSAR VTT ── */
+function processVTT(vtt, mode) {
+  if (mode==='raw') return vtt;
+  const skip = l => !l || l.startsWith('WEBVTT') || l.startsWith('NOTE') ||
+    l.startsWith('Kind:') || l.startsWith('Language:') || /^\d+$/.test(l) || /^\d{2}:\d{2}/.test(l);
+  const clean = l => l.replace(/<\/?[^>]+(>|$)/g,'')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').trim();
+  let result=[], para=[];
+  for (let line of vtt.split(/\r?\n/)) {
+    line = line.trim();
+    if (skip(line)) continue;
+    line = clean(line);
+    if (!line) continue;
+    if (mode==='lines') { result.push(line); }
+    else { para.push(line); if (/[.!?]["']?$/.test(line)) { result.push(para.join(' ')); para=[]; } }
+  }
+  if (para.length) result.push(para.join(' '));
+  return result.join(mode==='clean'?'\n\n':'\n');
+}
+
+/* ── WORKSPACE ── */
+function refreshWS() {
+  const ws   = document.getElementById('workspace');
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  if (!wsFiles.length) {
+    ws.innerHTML=`<div class="empty"><div class="empty-ic">🔍</div><h3>À espera de legendas…</h3><p>Siga o Passo 1 para começar.</p></div>`;
+    return;
+  }
+  ws.innerHTML='';
+  wsFiles.forEach((f,i) => {
+    const text=processVTT(f.content,mode), bid=`b${i}`;
+    const card=document.createElement('div');
+    card.className='fc';
+    card.innerHTML=`
+      <div class="fc-head">
+        <span class="fc-name" title="${f.name}">📄 ${f.name}</span>
+        <div class="fc-acts">
+          <button class="btn btn-ghost sm" onclick="copyTxt('${bid}',this)">Copiar</button>
+          <button class="btn btn-red sm" onclick="dlFile(${i})">⬇ Descarregar</button>
+          <button class="btn btn-x sm" onclick="rmFile(${i})">✕</button>
+        </div>
+      </div>
+      <div id="${bid}" class="fc-body ${mode==='raw'?'mono':''} ${mode==='clean'?'just':''}"></div>`;
+    ws.appendChild(card);
+    document.getElementById(bid).textContent=text;
+  });
+}
+window.refreshWS = refreshWS;
+window.rmFile = i => { wsFiles.splice(i,1); refreshWS(); };
+
+/* ── COPIAR ── */
+window.copyTxt = async (id,btn) => {
+  const text = document.getElementById(id)?.textContent||'';
+  try {
+    if (navigator.clipboard) await navigator.clipboard.writeText(text);
+    else { const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    const o=btn.textContent; btn.textContent='✓ Copiado!'; btn.style.color='var(--ok)';
+    setTimeout(()=>{ btn.textContent=o; btn.style.color=''; },2000);
+  } catch(_) { toast('Não foi possível copiar.','err'); }
+};
+
+/* ── DESCARREGAR ── */
+window.dlFile = i => {
+  const f=wsFiles[i], mode=document.querySelector('input[name=mode]:checked').value;
+  const fmt=document.querySelector('input[name=fmt]:checked').value;
+  const text=processVTT(f.content,mode), base=f.name.replace(/\.[^/.]+$/,'');
+  const tag=mode==='clean'?'_TextoSo':mode==='lines'?'_TextoDito':'_Completo';
+  if (!text.trim()) { toast('Texto vazio.','err'); return; }
+  if (fmt==='pdf') {
+    document.getElementById('pt').textContent=base.replace(/_/g,' ');
+    const pc=document.getElementById('pc');
+    if (mode==='clean') pc.innerHTML=text.split('\n\n').map(p=>`<p style="margin-bottom:12px;text-align:justify">${p}</p>`).join('');
+    else if (mode==='lines') pc.innerHTML=text.split('\n').map(l=>`<p style="margin:0">${l}</p>`).join('');
+    else pc.innerHTML=`<pre style="white-space:pre-wrap;font-family:monospace;font-size:11px">${text}</pre>`;
+    const orig=document.title; document.title=base+tag; window.print(); document.title=orig; return;
+  }
+  let mime,ext,data;
+  if (fmt==='doc') {
+    mime='application/msword'; ext='.doc';
+    let body='';
+    if (mode==='clean') body=text.split('\n\n').map(p=>`<p style="margin-bottom:12pt;text-align:justify">${p}</p>`).join('');
+    else if (mode==='lines') body=text.split('\n').map(l=>`<p style="margin:0">${l}</p>`).join('');
+    else body=text.split('\n').map(l=>`<p style="margin:0;font-family:monospace">${l}</p>`).join('');
+    data=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${base}</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${body}</body></html>`;
+  } else { mime='text/plain'; ext='.txt'; data=text; }
+  const blob=new Blob(['\uFEFF',data],{type:`${mime};charset=utf-8`});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=base+tag+ext; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Ficheiro descarregado!','ok');
+};
+
+/* ── HISTÓRICO ── */
+function renderHist() {
+  const g=document.getElementById('hist-grid');
+  if (!histData.length) {
+    g.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-ic">📂</div><h3>Arquivo vazio</h3><p>Os ficheiros que extrair aparecerão aqui.</p></div>`;
+    return;
+  }
+  g.innerHTML=histData.map((h,i)=>`
+    <div class="hc">
+      <div class="hc-name" title="${h.name}">${h.name}</div>
+      <div class="hc-date">${h.date}</div>
+      ${currentUser?'<div class="hc-cloud">☁️ Na nuvem</div>':''}
+      <div class="hc-acts">
+        <button class="btn btn-ghost sm" onclick="restoreH(${i})">Abrir</button>
+        <button class="btn btn-x sm" onclick="delH(${i})">Apagar</button>
+      </div>
+    </div>`).join('');
+}
+
+window.restoreH = i => { addFile(histData[i].name,histData[i].content); goTab('work'); toast(`"${histData[i].name}" restaurado.`,'ok'); };
+window.delH = async i => {
+  const n=histData[i].name; await delCloud(n); histData.splice(i,1); saveLocal(); renderHist(); toast(`"${n}" apagado.`);
+};
+window.clearHist = async () => {
+  if (!confirm('Apagar todo o arquivo?')) return;
+  for (const h of histData) await delCloud(h.name);
+  histData=[]; saveLocal(); renderHist(); toast('Arquivo apagado.');
+};
+
+/* ── TOAST ── */
+function toast(msg,type='') {
+  const el=document.createElement('div');
+  el.className=`toast${type?' '+type:''}`;
+  el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{ el.style.animation='tout .3s ease forwards'; setTimeout(()=>el.remove(),300); },3000);
+}
+</script>
+</body>
+</html>
